@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Ed's T-Shirts Weekly Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#f6f3ec;
+        --bg-2:#efe9db;
+        --surface:#fffdf8;
+        --surface-2:#f3eee1;
+        --ink:#1c2420;
+        --ink-2:#4a554e;
+        --ink-3:#7a847d;
+        --line:#ddd5c2;
+        --line-strong:#c9bfa3;
+        --teal:#0f5c4d;
+        --teal-soft:#dff0e8;
+        --teal-mid:#c7e3d6;
+        --amber:#b7791f;
+        --amber-soft:#fbeecd;
+        --amber-mid:#f3d98f;
+        --rust:#9a3f2c;
+        --rust-soft:#fbe7df;
+        --blue:#1d4e89;
+        --blue-soft:#e3edf8;
+        --shadow:0 1px 2px rgba(28,36,32,.06),0 8px 24px rgba(28,36,32,.06);
+        --radius:14px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#141816;
+          --bg-2:#1a1f1c;
+          --surface:#1e2421;
+          --surface-2:#262d29;
+          --ink:#eef2ee;
+          --ink-2:#b9c4bc;
+          --ink-3:#8a968d;
+          --line:#333d37;
+          --line-strong:#47534b;
+          --teal:#5ec2a6;
+          --teal-soft:#17362d;
+          --teal-mid:#1f4a3c;
+          --amber:#e0a83e;
+          --amber-soft:#3a2f14;
+          --amber-mid:#5a4a1e;
+          --rust:#e08a73;
+          --rust-soft:#3d241e;
+          --blue:#8db8e8;
+          --blue-soft:#1d2f47;
+          --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0;
+        background:var(--bg);
+        color:var(--ink);
+        font-family:"Libre Franklin",system-ui,-apple-system,Segoe UI,sans-serif;
+        line-height:1.5;
+        -webkit-font-smoothing:antialiased;
+      }
+      button,[role="button"],select,summary{ min-height:2.75rem; }
+      .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+      @media(min-width:760px){.wrap{padding:28px 24px 64px}}
+
+      /* Header */
+      .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);font-weight:600}
+      h1{font-size:clamp(1.7rem,5vw,2.5rem);line-height:1.08;letter-spacing:-.02em;margin:.35rem 0 .4rem;font-weight:800}
+      .lede{color:var(--ink-2);font-size:1rem;max-width:62ch;margin:0}
+      .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+      .pill{
+        display:inline-flex;align-items:center;gap:6px;
+        background:var(--surface);border:1px solid var(--line);
+        border-radius:999px;padding:7px 12px;font-size:.83rem;font-weight:600;color:var(--ink-2)
+      }
+      .pill strong{color:var(--ink)}
+      .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);flex:none}
+
+      /* Tabs */
+      .tabs{
+        display:grid;grid-template-columns:1fr 1fr;gap:8px;
+        background:var(--surface-2);border:1px solid var(--line);
+        border-radius:999px;padding:6px;margin:22px 0 18px;
+        position:sticky;top:10px;z-index:5;
+      }
+      .tab{
+        border:1px solid transparent;background:transparent;color:var(--ink-2);
+        border-radius:999px;padding:12px 10px;font:inherit;font-weight:700;font-size:.95rem;
+        cursor:pointer;text-align:center;line-height:1.25;
+      }
+      .tab small{display:block;font-weight:500;font-size:.78rem;color:var(--ink-3);margin-top:1px}
+      .tab[aria-selected="true"]{background:var(--teal);color:#fff;border-color:var(--teal)}
+      .tab[aria-selected="true"] small{color:rgba(255,255,255,.82)}
+      @media (prefers-color-scheme: dark){ .tab[aria-selected="true"]{color:#0c1713} .tab[aria-selected="true"] small{color:rgba(12,23,19,.75)} }
+      .tab:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+      .panel{display:none}
+      .panel.active{display:block}
+
+      /* Section heads */
+      .sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin:26px 0 12px}
+      .sec-head h2{font-size:1.25rem;margin:0;letter-spacing:-.01em}
+      .sec-head p{margin:0;color:var(--ink-3);font-size:.88rem}
+
+      /* Stat strip */
+      .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+      @media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+      .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 12px;box-shadow:var(--shadow)}
+      .stat .k{font-size:.76rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+      .stat .v{font-size:1.55rem;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-top:4px}
+      .stat .v small{font-size:.9rem;font-weight:600;color:var(--ink-2)}
+      .stat .n{font-size:.83rem;color:var(--ink-2);margin-top:3px}
+
+      /* Monday hero */
+      .day-hero{
+        background:var(--teal);color:#fff;border-radius:18px;padding:20px;
+        display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;
+      }
+      @media (prefers-color-scheme: dark){ .day-hero{color:#0e1a16} }
+      .day-hero .dow{font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;opacity:.85;font-weight:600}
+      .day-hero .date{font-size:clamp(1.9rem,6vw,2.7rem);font-weight:800;line-height:1;letter-spacing:-.02em;margin-top:4px}
+      .day-hero .sub{opacity:.88;font-size:.95rem;margin-top:6px;max-width:44ch}
+      .day-hero .big{font-size:2rem;font-weight:800;line-height:1;text-align:right}
+      .day-hero .big small{display:block;font-size:.8rem;font-weight:600;opacity:.85;margin-top:4px}
+
+      /* Timeline */
+      .timeline{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:6px 0;overflow:hidden}
+      .tl-row{display:grid;grid-template-columns:64px 1fr;gap:0;border-top:1px dashed var(--line)}
+      .tl-row:first-child{border-top:none}
+      .tl-time{font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--ink-3);padding:14px 10px 14px 14px;text-align:right;font-weight:600}
+      .tl-body{padding:10px 14px 12px 12px;border-left:3px solid transparent}
+      .tl-body.event{border-left-color:var(--teal);background:linear-gradient(90deg,var(--teal-soft),transparent 70%)}
+      .tl-body.gap{border-left-color:var(--line-strong)}
+      .tl-title{font-weight:700;font-size:1rem}
+      .tl-detail{color:var(--ink-2);font-size:.9rem;margin-top:2px}
+      .badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.03em;padding:3px 8px;border-radius:999px;vertical-align:middle;margin-left:6px}
+      .badge-cut{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-mid)}
+      .badge-unknown{background:var(--rust-soft);color:var(--rust);border:1px solid var(--rust-soft)}
+      .badge-time{background:var(--teal-soft);color:var(--teal);border:1px solid var(--teal-mid)}
+
+      /* Event cards */
+      .cards{display:grid;gap:12px}
+      @media(min-width:700px){.cards.two{grid-template-columns:1fr 1fr}}
+      .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+      .card h3{margin:0 0 2px;font-size:1.05rem;line-height:1.3}
+      .card .when{font-family:"IBM Plex Mono",monospace;font-size:.86rem;font-weight:600;color:var(--teal)}
+      .card .when.unknown{color:var(--rust)}
+      .card p{margin:8px 0 0;color:var(--ink-2);font-size:.92rem}
+      .card .foot{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:.83rem;color:var(--ink-3)}
+      .card .foot strong{color:var(--ink-2)}
+
+      /* Week grid */
+      .week-grid{display:grid;gap:12px}
+      @media(min-width:860px){.week-grid{grid-template-columns:repeat(5,1fr);align-items:start}}
+      .day-col{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+      .day-col.today{border-color:var(--teal);border-width:2px}
+      .day-col-head{padding:12px 14px 10px;border-bottom:1px solid var(--line);background:var(--surface-2);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+      .day-col.today .day-col-head{background:var(--teal-soft)}
+      .day-col-head .dn{font-weight:800;font-size:.95rem}
+      .day-col-head .dd{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--ink-3);font-weight:600}
+      .day-col-head .cnt{font-size:.75rem;font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--ink-2);white-space:nowrap}
+      .ev{padding:12px 14px;border-top:1px solid var(--line)}
+      .ev:first-of-type{border-top:none}
+      .ev .t{font-weight:700;font-size:.93rem;line-height:1.35}
+      .ev .tm{font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:600;margin-top:3px;color:var(--teal)}
+      .ev .tm.unknown{color:var(--rust)}
+      .ev .note{font-size:.8rem;color:var(--ink-3);margin-top:3px}
+      .weekend{
+        display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;
+      }
+      .weekend .we{
+        flex:1 1 220px;background:var(--surface-2);border:1px dashed var(--line-strong);
+        border-radius:var(--radius);padding:12px 14px;color:var(--ink-2);font-size:.9rem;
+      }
+      .weekend .we strong{color:var(--ink)}
+
+      /* Unknowns / honesty box */
+      .unknowns{background:var(--amber-soft);border:1px solid var(--amber-mid);border-radius:var(--radius);padding:16px}
+      .unknowns h3{margin:0 0 8px;font-size:1rem;color:var(--ink)}
+      .unknowns ul{margin:0;padding-left:20px;color:var(--ink-2);font-size:.92rem}
+      .unknowns li{margin:4px 0}
+      .unknowns li strong{color:var(--ink)}
+
+      /* Satisfaction */
+      .sat{display:grid;gap:12px}
+      @media(min-width:700px){.sat{grid-template-columns:1fr 1fr}}
+      .sat-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+      .sat-card .m{font-weight:800;font-size:1rem}
+      .sat-card .nums{display:flex;gap:22px;margin-top:8px;flex-wrap:wrap}
+      .sat-card .num .v{font-size:1.6rem;font-weight:800;line-height:1}
+      .sat-card .num .k{font-size:.78rem;color:var(--ink-3);font-weight:600;margin-top:3px}
+      .bar{height:8px;background:var(--surface-2);border-radius:999px;margin-top:12px;overflow:hidden;border:1px solid var(--line)}
+      .bar i{display:block;height:100%;background:var(--teal);border-radius:999px}
+
+      .source{
+        margin-top:28px;border-top:1px solid var(--line);padding-top:14px;
+        color:var(--ink-3);font-size:.84rem;max-width:75ch;
+      }
+      .source strong{color:var(--ink-2)}
+      a{color:var(--teal)}
+      .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <p class="eyebrow">Ed’s T-Shirts · Area Manager — Ed</p>
+      <h1>Ed’s Monday &amp; weekly dashboard</h1>
+      <p class="lede">Two views of Ed’s week: Monday in detail, then the whole workweek. Built only from the staff handbook (December 2026) and the Week 50 and Week 51 meeting notes. Where the notes give no owner, time or date, this page says “Not stated”.</p>
+      <div class="meta-row" aria-label="Week summary">
+        <span class="pill"><span class="dot" aria-hidden="true"></span> Week: <strong>Sun 13 Dec – Sat 19 Dec 2026</strong></span>
+        <span class="pill">Workweek: <strong>Mon 14 Dec – Fri 18 Dec</strong></span>
+        <span class="pill">Timezone: <strong>GMT+8</strong></span>
+        <span class="pill"><strong>9</strong>&nbsp;items Mon–Fri</span>
+        <span class="pill"><strong>0</strong>&nbsp;items Sun &amp; Sat</span>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Choose dashboard">
+        <button class="tab" role="tab" id="tab-mon" aria-selected="true" aria-controls="panel-mon" data-tab="mon">Monday dashboard<small>Mon 14 Dec 2026 · 3 items</small></button>
+        <button class="tab" role="tab" id="tab-week" aria-selected="false" aria-controls="panel-week" data-tab="week">Weekly dashboard<small>13 – 19 Dec 2026 · 9 items</small></button>
+        </div>
+
+      <section class="panel active" id="panel-mon" role="tabpanel" aria-labelledby="tab-mon">
+        <div class="day-hero">
+          <div>
+            <div class="dow">Monday</div>
+            <div class="date">14 December 2026</div>
+            <p class="sub">A short morning meeting at 10:00, with Debra’s Jurong East sales report due at the same time.</p>
+          </div>
+          <div class="big">45 mins<small>in the one timed meeting<br />(Week 51 notes)</small></div>
+        </div>
+        <div class="sec-head"><h2>Monday at a glance</h2><p>From the meeting notes only</p></div>
+        <div class="stats">
+          <div class="stat"><div class="k">Items</div><div class="v">3</div><div class="n">Two meetings + report deadline</div></div>
+          <div class="stat"><div class="k">Meeting starts</div><div class="v">10:00<small> am</small></div><div class="n">Area operations, Week 51</div></div>
+          <div class="stat"><div class="k">Meeting ends</div><div class="v">10:45<small> am</small></div><div class="n">Four of five present</div></div>
+          <div class="stat"><div class="k">Report due</div><div class="v">10:00<small> am</small></div><div class="n">Debra, Jurong East sales</div></div>
+        </div>
+
+        <div class="sec-head"><h2>Monday timeline</h2><p>Times exactly as written in the notes</p></div>
+        <div class="timeline" aria-label="Monday timeline">
+          <div class="tl-row"><div class="tl-time">10:00 am</div><div class="tl-body event"><span class="tl-title">Jurong East weekly sales report due</span><span class="badge badge-unknown">Deadline</span><div class="tl-detail">Owner: Debra. Due every Monday by 10:00 am, starting 14 December. The Week 51 notes say it did not arrive.</div></div></div>
+          <div class="tl-row"><div class="tl-time">10:00 am</div><div class="tl-body event"><span class="tl-title">Area operations meeting (Week 51)</span><div class="tl-detail">10:00 – 10:45 am · 45 minutes <span class="badge badge-time">Time stated</span></div></div></div>
+          <div class="tl-row"><div class="tl-time">10:45 am</div><div class="tl-body gap"><span class="tl-title" style="font-weight:600;color:var(--ink-2)">No item stated</span><div class="tl-detail">10:45 am – 3:00 pm · nothing else is given for Monday.</div></div></div>
+          <div class="tl-row"><div class="tl-time">3:00 pm</div><div class="tl-body event"><span class="tl-title">Next area operations meeting</span><div class="tl-detail">3:00 pm · end time not stated <span class="badge badge-time">Time set at your request</span></div></div></div>
+        </div>
+
+        <div class="sec-head"><h2>Handbook quick reference</h2><p>Staff handbook, December 2026</p></div>
+        <div class="cards two">
+          <article class="card"><h3>Shift times (2.1)</h3><p>Opening 10:00 am – 6:00 pm. Closing 2:00 – 10:30 pm (Orchard and Bugis close at 11:30 pm). Print workshop 8:30 am – 5:30 pm.</p></article>
+          <article class="card"><h3>Peak leave (3.3)</h3><p>Leave from 15 December to 5 January needs your area manager’s approval. Apply at least three weeks ahead.</p></article>
+          <article class="card"><h3>Claims (5.1, 5.2)</h3><p>Submit within 21 days with a receipt photo. A taxi home after a shift ending past 11:00 pm is claimable up to SGD 30 per trip.</p></article>
+          <article class="card"><h3>AI tools (7.3)</h3><p>A person must check every AI output before it goes to customers, suppliers or the owner.</p></article>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-week" role="tabpanel" aria-labelledby="tab-week">
+        <div class="sec-head" style="margin-top:4px"><h2>Week of 13 – 19 Dec 2026</h2><p>Workweek Mon–Fri · GMT+8</p></div>
+        <div class="stats">
+          <div class="stat"><div class="k">Items Mon–Fri</div><div class="v">9</div><div class="n">2 meetings, 5 deadlines, 2 staff days</div></div>
+          <div class="stat"><div class="k">With a stated time</div><div class="v">3</div><div class="n">Both Monday meetings and the report</div></div>
+          <div class="stat"><div class="k">No time stated</div><div class="v">6</div><div class="n">Items with a date only</div></div>
+          <div class="stat"><div class="k">No owner named</div><div class="v">0</div><div class="n">Flyers now with the Punggol rep</div></div>
+        </div>
+
+        <div class="sec-head"><h2>Day by day</h2><p>Dates and owners from the Week 50 and 51 notes</p></div>
+        <div class="week-grid"><article class="day-col today"><div class="day-col-head"><span><span class="dn">Monday</span><br /><span class="dd">14 DEC</span></span><span class="cnt">3 items</span></div><div class="ev"><div class="t">Area operations meeting (Week 51)</div><div class="tm">10:00 – 10:45 am</div><div class="note">Present: Ed, Sarah, Erin, Joe. Apologies: Debra.</div></div><div class="ev"><div class="t">Debra: Jurong East weekly sales report due</div><div class="tm">By 10:00 am</div><div class="note">The Week 51 notes say it did not arrive that morning. Ed will remind Debra.</div></div><div class="ev"><div class="t">Next area operations meeting</div><div class="tm">3:00 pm</div><div class="note">End time not stated; set at your request.</div></div></article><article class="day-col"><div class="day-col-head"><span><span class="dn">Tuesday</span><br /><span class="dd">15 DEC</span></span><span class="cnt">1 item</span></div><div class="ev"><div class="t">Sarah’s two Tampines staff at Punggol (day 1 of 2)</div><div class="tm unknown">Time not stated</div><div class="note">Dates 15 and 16 Dec set at your request.</div></div><div class="ev"><div class="t">Peak leave period starts (handbook 3.3)</div><div class="tm">15 Dec – 5 Jan</div><div class="note">Leave in this period needs the area manager’s approval. Not a meeting; no time applies.</div></div></article><article class="day-col"><div class="day-col-head"><span><span class="dn">Wednesday</span><br /><span class="dd">16 DEC</span></span><span class="cnt">2 items</span></div><div class="ev"><div class="t">Sarah’s two Tampines staff at Punggol (day 2 of 2)</div><div class="tm unknown">Time not stated</div><div class="note">Dates 15 and 16 Dec set at your request.</div></div><div class="ev"><div class="t">Erin: tell the four customers their points are fixed</div><div class="tm unknown">Due today · Time not stated</div></div></article><article class="day-col"><div class="day-col-head"><span><span class="dn">Thursday</span><br /><span class="dd">17 DEC</span></span><span class="cnt">1 item</span></div><div class="ev"><div class="t">Joe: Chinese version of the Christmas poster</div><div class="tm unknown">Due today · Time not stated</div></div></article><article class="day-col"><div class="day-col-head"><span><span class="dn">Friday</span><br /><span class="dd">18 DEC</span></span><span class="cnt">2 items</span></div><div class="ev"><div class="t">Joe: Christmas poster draft due (ET-1050)</div><div class="tm unknown">Due today · Time not stated</div><div class="note">Ed wants to see it before printing.</div></div><div class="ev"><div class="t">Punggol rep: order 500 reopening flyers</div><div class="tm unknown">Due today · Time not stated</div><div class="note">Owner set to the Punggol rep (name not stated). The notes named no owner.</div></div></article></div>
+        <div class="weekend" aria-label="Weekend">
+          <div class="we"><strong>Sunday 13 Dec</strong> — Nothing stated in the notes.</div>
+          <div class="we"><strong>Saturday 19 Dec</strong> — Nothing stated in the notes.</div>
+        </div>
+
+        <div class="sec-head"><h2>Previous week: 6 – 12 Dec 2026</h2><p>From the Ed’s T-Shirts calendar · Week 50 items</p></div>
+        <div class="week-grid"><article class="day-col"><div class="day-col-head"><span><span class="dn">Monday</span><br /><span class="dd">7 DEC</span></span><span class="cnt">1 item</span></div><div class="ev"><div class="t">Area operations meeting (Week 50)</div><div class="tm">10:00 – 11:00 am</div><div class="note">Present: Ed, Sarah, Erin, Debra, Joe.</div></div></article><article class="day-col"><div class="day-col-head"><span><span class="dn">Tuesday</span><br /><span class="dd">8 DEC</span></span><span class="cnt">0 items</span></div></article><article class="day-col"><div class="day-col-head"><span><span class="dn">Wednesday</span><br /><span class="dd">9 DEC</span></span><span class="cnt">1 item</span></div><div class="ev"><div class="t">Due: find out why Bugis app points failed <span class="badge badge-cut">No owner</span></div><div class="tm unknown">Due today · Time not stated</div><div class="note">No owner was named in the notes.</div></div></article><article class="day-col"><div class="day-col-head"><span><span class="dn">Thursday</span><br /><span class="dd">10 DEC</span></span><span class="cnt">1 item</span></div><div class="ev"><div class="t">Due: Sarah orders extra blank black tees</div><div class="tm unknown">Due today · Time not stated</div></div></article><article class="day-col"><div class="day-col-head"><span><span class="dn">Friday</span><br /><span class="dd">11 DEC</span></span><span class="cnt">1 item</span></div><div class="ev"><div class="t">Due: Ed updates the owner on the Punggol reopening</div><div class="tm unknown">Due today · Time not stated</div></div></article></div>
+        <div class="weekend" aria-label="Saturday 12 December">
+          <div class="we"><strong>Saturday 12 Dec</strong> — Due: Sarah lends two Tampines staff to Punggol. <em>Deadline added at your request; the notes say dates are to be confirmed. Time not stated.</em></div>
+          <div class="we"><strong>Saturday 12 Dec</strong> — Due: Sarah arranges the heat-press safety briefing for the two new Bugis part-timers. <em>Deadline added at your request; the Week 50 notes name Erin and give no date. Time not stated.</em></div>
+        </div>
+
+        <div class="sec-head"><h2>Carried over from Week 50</h2><p>Status not stated in the Week 51 notes unless shown</p></div>
+        <div class="cards two">
+          <article class="card"><div class="when unknown">Was due Thu 10 Dec</div><h3>Sarah: order extra blank black tees for Tampines</h3><p>The Black Unisex Tee in size M sold out again. ThreadWorks said the next shipment was three days late.</p><div class="foot"><strong>Status: not stated</strong> in the Week 51 notes.</div></article>
+          <article class="card"><div class="when unknown">Was due Fri 11 Dec</div><h3>Ed: update the owner on the Punggol reopening</h3><p>Punggol reopens on Monday 21 December after renovation.</p><div class="foot"><strong>Status: not stated</strong> in the Week 51 notes.</div></article>
+          <article class="card"><div class="when">Done</div><h3>Bugis app points</h3><p>The IT helpdesk found a sync fault. Erin tells the four customers on Wed 16 Dec.</p><div class="foot">Was due Wed 9 Dec with no owner. Fixed per the Week 51 notes.</div></article>
+          <article class="card"><div class="when unknown">Due Sat 12 Dec (added)</div><h3>Sarah: heat-press safety briefing for two new Bugis part-timers</h3><p>The Week 50 notes name Erin and give no date. The 12 December deadline and owner are as set in the calendar.</p><div class="foot"><strong>Status: not stated</strong> in the Week 51 notes.</div></article>
+        </div>
+
+        <div class="sec-head"><h2>Coming up</h2></div>
+        <div class="cards">
+          <article class="card"><div class="when unknown">Mon 21 Dec · time not stated</div><h3>Punggol reopens</h3><p>Sarah will lend two Tampines staff for the reopening week. The two staff are at Punggol on 15 and 16 December (dates set at your request; the notes say dates are to be confirmed). The 12 December deadline in the calendar is for arranging the loan.</p></article>
+        </div>
+      </section>
+
+      <p class="source"><strong>Sources.</strong> Meetings, owners and dates: Ed’s T-Shirts area operations meeting notes, Week 50 (Mon 7 Dec 2026) and Week 51 (Mon 14 Dec 2026). Quick reference: Ed’s T-Shirts Staff Handbook, December 2026. Calendar entries: the Ed’s T-Shirts Google Calendar (imported from the .ics file). Nothing else was used.</p>
+    </main>
+    <script>
+      (function(){
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+        var panels = { mon: document.getElementById('panel-mon'), week: document.getElementById('panel-week') };
+        function select(key){
+          tabs.forEach(function(t){ t.setAttribute('aria-selected', t.getAttribute('data-tab') === key ? 'true' : 'false'); });
+          Object.keys(panels).forEach(function(k){ panels[k].classList.toggle('active', k === key); });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        tabs.forEach(function(t){ t.addEventListener('click', function(){ select(t.getAttribute('data-tab')); }); });
+      })();
+    </script>
+  </body>
+</html>
